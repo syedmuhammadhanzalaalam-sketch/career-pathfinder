@@ -16,15 +16,8 @@ ChartJS.register(CategoryScale, LinearScale, BarElement, Tooltip);
 function formatContent(text) {
   if (!text) return [];
 
-  // Insert newline before every ### marker
-  let normalized = text.replace(/([^\n])\s*(###)/g, "$1\n$2");
-
-  // Also split "Heading Title Some content..." into heading + content
-  // by detecting known heading keywords followed immediately by content
-  normalized = normalized.replace(
-    /(###\s*[^:\n]+?)([A-Z][a-z])/g,
-    "$1\n$2"
-  );
+  // Insert newline before ### markers
+  let normalized = text.replace(/([^\n])(###)/g, "$1\n$2");
 
   const lines = normalized.split("\n").filter((l) => l.trim() !== "");
   const blocks = [];
@@ -36,22 +29,40 @@ function formatContent(text) {
 
     if (headingMatch) {
       if (currentBlock) blocks.push(currentBlock);
-      let heading = headingMatch[1]
-        .replace(/[:#]/g, "")
-        .trim()
+
+      // Full heading text e.g. "Recommended Degrees"
+      let headingRaw = headingMatch[1].trim();
+
+      // Check if heading contains a colon — split into heading + first bullet
+      // e.g. "Recommended Degrees: Master of Science..." → heading="Recommended Degrees", bullet="Master of Science..."
+      const colonIdx = headingRaw.indexOf(":");
+      let firstItem = null;
+      if (colonIdx !== -1) {
+        firstItem = headingRaw.slice(colonIdx + 1).trim();
+        headingRaw = headingRaw.slice(0, colonIdx).trim();
+      }
+
+      const heading = headingRaw
         .toLowerCase()
         .replace(/\b\w/g, (s) => s.toUpperCase());
+
       currentBlock = { heading, items: [] };
+
+      // If there was content after the colon, split it into bullets
+      if (firstItem) {
+        firstItem.split(",").map((p) => p.trim()).filter(Boolean).forEach((p) => {
+          const formatted = p.toLowerCase().replace(/\b\w/g, (s) => s.toUpperCase());
+          currentBlock.items.push(formatted);
+        });
+      }
     } else {
-      // Split comma-separated long lines into individual bullet items
-      let cleanLine = trimmed.replace(/^[#\-\*\s\•\+\d\.]+/g, "").trim();
+      let cleanLine = trimmed.replace(/^[\-\*\s\•\+\d\.#]+/g, "").trim();
       if (!cleanLine) return;
 
-      // If the line is very long and comma-separated, split into bullets
-      if (cleanLine.length > 80 && cleanLine.includes(",")) {
-        const parts = cleanLine.split(",").map((p) => p.trim()).filter(Boolean);
-        parts.forEach((part) => {
-          const formatted = part.toLowerCase().replace(/\b\w/g, (s) => s.toUpperCase());
+      // Split long comma-separated lines into individual bullets
+      if (cleanLine.length > 60 && cleanLine.includes(",")) {
+        cleanLine.split(",").map((p) => p.trim()).filter(Boolean).forEach((p) => {
+          const formatted = p.toLowerCase().replace(/\b\w/g, (s) => s.toUpperCase());
           if (currentBlock) currentBlock.items.push(formatted);
           else blocks.push({ heading: null, items: [formatted] });
         });
