@@ -1,0 +1,57 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap');
+
+:root {
+  --primary: #3d000f;
+  --accent: #800020;
+}
+
+body {
+  background-color: #faf8f9;
+  color: #1a0006;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+.glass-card {
+  background: #ffffff;
+  border: 1px solid #f3e6e8;
+  box-shadow: 0 4px 20px -2px rgba(61, 0, 15, 0.03);
+}
+
+.tab-btn {
+  background-color: #eef0f4;
+  color: #64748b;
+  font-weight: 600;
+  transition: all 0.2s ease;
+}
+
+.tab-active {
+  background-color: #ffffff;
+  color: var(--accent) !important;
+  font-weight: 700;
+  box-shadow: 0 2px 8px rgba(61, 0, 15, 0.08);
+  border: 1px solid #f3e6e8;
+}
+
+.btn-grad {
+  background: var(--primary);
+  transition: all 0.2s ease;
+}
+
+.btn-grad:hover {
+  background: var(--accent);
+  transform: translateY(-1px);
+}
+
+.fade-content {
+  animation: fadeIn 0.3s ease-out;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
